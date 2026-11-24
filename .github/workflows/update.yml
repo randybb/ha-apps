@@ -1,0 +1,44 @@
+# A new Labelburg release goes into the app once the smoke test passes:
+# the image tag in the Dockerfile and the patch of the app version, so Home
+# Assistant offers the update.
+name: Update
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  labelburg:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Newer release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh release view -R DL6ER/labelburg --json tagName -q .tagName | sed 's/^v//')
+          current=$(sed -n 's|^FROM ghcr.io/dl6er/labelburg:||p' labelburg/Dockerfile)
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+          [ "$latest" != "$current" ] && echo "new=1" >> "$GITHUB_OUTPUT" || echo "Labelburg $current is the latest"
+      - name: Update
+        if: steps.release.outputs.new
+        run: |
+          sed -i "s|^FROM ghcr.io/dl6er/labelburg:.*|FROM ghcr.io/dl6er/labelburg:${{ steps.release.outputs.latest }}|" labelburg/Dockerfile
+          awk -F'"' '/^version:/ {split($2, v, "."); printf "version: \"%s.%s.%s\"\n", v[1], v[2], v[3] + 1; next} 1' \
+            labelburg/config.yaml > config.yaml && mv config.yaml labelburg/config.yaml
+      - name: Smoke test
+        if: steps.release.outputs.new
+        run: |
+          docker build -t labelburg-app labelburg
+          docker run --rm --entrypoint python3 -v "$PWD/tests:/tests:ro" labelburg-app /tests/labelburg_smoke.py
+      - name: Commit
+        if: steps.release.outputs.new
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -am "Labelburg ${{ steps.release.outputs.latest }}"
+          git push

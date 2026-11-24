@@ -1,0 +1,12 @@
+name: Test
+on:
+  push:
+  pull_request:
+
+jobs:
+  labelburg:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t labelburg-app labelburg
+      - run: docker run --rm --entrypoint python3 -v "$PWD/tests:/tests:ro" labelburg-app /tests/labelburg_smoke.py

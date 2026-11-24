@@ -9,3 +9,7 @@ Settings → Apps → App store → ⋮ → Repositories:
 | App | Description |
 |---|---|
 | [Labelburg](labelburg) | Design and print labels with [Labelburg](https://github.com/DL6ER/labelburg) |
+
+New Labelburg releases go into the app by themselves once its
+[smoke test](tests/labelburg_smoke.py) passes, see
+[Update](.github/workflows/update.yml).

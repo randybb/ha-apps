@@ -1,0 +1,45 @@
+name: Labelburg
+version: "0.7.0"
+slug: labelburg
+description: Design and print labels on your label printer
+url: https://github.com/DL6ER/labelburg
+arch:
+  - amd64
+  - aarch64
+init: false
+startup: application
+boot: auto
+# Bonjour for network printers, AF_BLUETOOTH for bt:// printers
+host_network: true
+# BlueZ of the host, e.g. to pair a Niimbot
+host_dbus: true
+# usb:// printers through libusb, also plugged in later
+usb: true
+udev: true
+# Tells Home Assistant about the MCP endpoint, see discovery.py
+hassio_api: true
+# Prints on the printers of Home Assistant integrations, see ha_printers.py
+homeassistant_api: true
+discovery:
+  - mcp
+webui: "http://[HOST]:[PORT:8013]/"
+# In the sidebar of Home Assistant, below the path of its ingress
+ingress: true
+ingress_port: 8013
+panel_icon: mdi:castle
+options:
+  printers: ""
+  printer_model: ""
+  printer_printer: ""
+  label_default_size: ""
+  webhook_password: ""
+  hosts: ""
+  log_level: WARNING
+schema:
+  printers: str?
+  printer_model: str?
+  printer_printer: str?
+  label_default_size: str?
+  webhook_password: password?
+  hosts: str?
+  log_level: list(DEBUG|INFO|WARNING|ERROR|CRITICAL)?

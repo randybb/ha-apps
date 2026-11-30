@@ -1,0 +1,41 @@
+name: can2mqtt
+version: "0.2.9-1"
+slug: can2mqtt
+description: can2mqtt gateway, brings its socketcan channel up, keeps the MQTT password out of the log
+url: https://github.com/mrk-its/can2mqtt
+arch:
+  - amd64
+  - aarch64
+init: false
+usb: true
+uart: true
+udev: true
+kernel_modules: true
+host_network: true
+# ip link set for the socketcan channel, see run.sh
+privileged:
+  - NET_ADMIN
+map:
+  - addon_config
+options:
+  interface: null
+  channel: ''
+  bitrate: 125000
+  mqtt_host: core-mosquitto
+  mqtt_port: 1883
+  mqtt_username: ""
+  mqtt_password: ""
+  mqtt_topic_prefix: homeassistant
+  firmware_dir: /config
+schema:
+  interface: str
+  channel: str?
+  bitrate: int
+  mqtt_host: str
+  mqtt_port: port
+  mqtt_username: str?
+  mqtt_password: password?
+  mqtt_topic_prefix: str?
+  sdo_response_timeout: float?
+  firmware_dir: str?
+  extra_args: str?

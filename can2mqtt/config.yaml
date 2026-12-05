@@ -1,5 +1,5 @@
 name: can2mqtt
-version: "0.2.9-1"
+version: "0.2.13-b10-1"
 slug: can2mqtt
 description: can2mqtt gateway, brings its socketcan channel up, keeps the MQTT password out of the log
 url: https://github.com/mrk-its/can2mqtt
@@ -38,4 +38,5 @@ schema:
   mqtt_topic_prefix: str?
   sdo_response_timeout: float?
   firmware_dir: str?
+  remote_log_level: list(AUTO|NONE|ERROR|WARN|INFO|CONFIG|DEBUG|VERBOSE|VERY_VERBOSE)?
   extra_args: str?

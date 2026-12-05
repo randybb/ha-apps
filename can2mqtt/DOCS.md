@@ -1,6 +1,6 @@
 # can2mqtt
 
-[can2mqtt](https://github.com/mrk-its/can2mqtt) of mrk-its 0.2.9 with these changes:
+[can2mqtt](https://github.com/mrk-its/can2mqtt) of mrk-its 0.2.13-b10 with these changes:
 
 - With `interface: socketcan` the app sets the bitrate of `channel` and brings it up
   before can2mqtt starts. python-can doesn't configure socketcan interfaces, so without
@@ -8,10 +8,14 @@
   replug.
 - The MQTT broker is set by `mqtt_host`, `mqtt_port`, `mqtt_username` and
   `mqtt_password` instead of one `mqtt_server` URL, and the password stays out of the
-  log: the command line is logged with `***` and can2mqtt logs only the host and port.
+  log: the command line is logged with `***`.
 
-The channel comes up only when the app starts: unplug the adapter while it runs and
-can2mqtt exits with "Network is down", the next start brings the channel up again.
+can2mqtt exits when the adapter goes away (replug, USB re-enumeration), the app then
+waits for the channel, brings it up again and restarts can2mqtt after 5 s.
 
 can2mqtt takes the credentials inside an `mqtt://` URL, so the user name can't contain
 `:` and neither of them `/`, `?` or `#`.
+
+`remote_log_level` sets which log lines can2mqtt reads from the nodes (`NONE` by
+default, `AUTO` takes each node's own level); in Home Assistant every node with remote
+logs also has a **Remote log level** select.

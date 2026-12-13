@@ -1,5 +1,5 @@
 #!/usr/bin/with-contenv bashio
-# run.sh of mrk-its/can2mqtt 0.2.13-b10, plus:
+# run.sh of mrk-its/can2mqtt 0.2.13, plus:
 # - brings the socketcan channel up, python-can doesn't configure socketcan
 # - MQTT host, port, user and password as separate options, the password
 #   stays out of the log
@@ -15,6 +15,7 @@ TOPIC=$(test -n "$TOPIC" && echo "-t $TOPIC")
 TIMEOUT=$(bashio::config 'sdo_response_timeout' 2.0)
 FIRMWARE_DIR=$(bashio::config 'firmware_dir')
 REMOTE_LOG_LEVEL=$(bashio::config 'remote_log_level' NONE)
+STATE_REFRESH_INTERVAL=$(bashio::config 'state_refresh_interval' 300)
 EXTRA_ARGS=$(bashio::config 'extra_args')
 if test "$EXTRA_ARGS" == null; then
   EXTRA_ARGS=''
@@ -42,8 +43,8 @@ while true; do
     ip link set "$CHANNEL" up || bashio::log.warning "cannot bring $CHANNEL up"
   fi
 
-  bashio::log.info "can2mqtt -i $INTERFACE -s mqtt://${AUTH_LOG}${MQTT_HOST}:${MQTT_PORT} -c $CHANNEL -b $BITRATE $TOPIC --sdo-response-timeout $TIMEOUT --firmware-dir $FIRMWARE_DIR --remote-log-level $REMOTE_LOG_LEVEL $EXTRA_ARGS"
-  can2mqtt -i "$INTERFACE" -s "$SERVER" -c "$CHANNEL" -b "$BITRATE" $TOPIC --sdo-response-timeout $TIMEOUT --firmware-dir $FIRMWARE_DIR --remote-log-level $REMOTE_LOG_LEVEL $EXTRA_ARGS
+  bashio::log.info "can2mqtt -i $INTERFACE -s mqtt://${AUTH_LOG}${MQTT_HOST}:${MQTT_PORT} -c $CHANNEL -b $BITRATE $TOPIC --sdo-response-timeout $TIMEOUT --firmware-dir $FIRMWARE_DIR --remote-log-level $REMOTE_LOG_LEVEL --state-refresh-interval $STATE_REFRESH_INTERVAL $EXTRA_ARGS"
+  can2mqtt -i "$INTERFACE" -s "$SERVER" -c "$CHANNEL" -b "$BITRATE" $TOPIC --sdo-response-timeout $TIMEOUT --firmware-dir $FIRMWARE_DIR --remote-log-level $REMOTE_LOG_LEVEL --state-refresh-interval $STATE_REFRESH_INTERVAL $EXTRA_ARGS
   bashio::log.warning "can2mqtt exited with $?, restarting in 5 s"
   sleep 5
 done

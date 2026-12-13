@@ -1,6 +1,6 @@
 # can2mqtt
 
-[can2mqtt](https://github.com/mrk-its/can2mqtt) of mrk-its 0.2.13-b10 with these changes:
+[can2mqtt](https://github.com/mrk-its/can2mqtt) of mrk-its 0.2.13 with these changes:
 
 - With `interface: socketcan` the app sets the bitrate of `channel` and brings it up
   before can2mqtt starts. python-can doesn't configure socketcan interfaces, so without
@@ -19,3 +19,7 @@ can2mqtt takes the credentials inside an `mqtt://` URL, so the user name can't c
 `remote_log_level` sets which log lines can2mqtt reads from the nodes (`NONE` by
 default, `AUTO` takes each node's own level); in Home Assistant every node with remote
 logs also has a **Remote log level** select.
+
+`state_refresh_interval` re-reads all entity states about every that many seconds, one
+node at a time, so Home Assistant catches up with CAN messages that were lost (300 by
+default, 0 turns it off).
